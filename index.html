@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Frete Múltiplo (10 em 1)</title>
+    <!-- Carrega a tabela diretamente da pasta (funciona 100% no Chrome, Edge e Firefox) -->
+    <script src="tabela_frete.js"></script>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 12px;
+            background-color: #edf2f7;
+            color: #2d3748;
+            font-size: 12px;
+        }
+        .main-wrapper {
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+        .header-banner {
+            background: linear-gradient(135deg, #0f2b5c 0%, #1e40af 100%);
+            color: #ffffff;
+            border-radius: 10px;
+            padding: 14px 18px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(15, 43, 92, 0.15);
+            margin-bottom: 12px;
+        }
+        .header-banner h1 {
+            font-size: 20px;
+            margin: 0 0 4px 0;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+        .header-banner p {
+            font-size: 12px;
+            margin: 0 0 8px 0;
+            color: #cbd5e1;
+        }
+        .banner-meta {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .badge-dev {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.14);
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            color: #f1f5f9;
+        }
+        .badge-update {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.08);
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            color: #93c5fd;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 14px 18px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        }
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .section-title-group {
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .blue-indicator {
+            width: 4px;
+            height: 16px;
+            background-color: #2563eb;
+            border-radius: 2px;
+            margin-right: 8px;
+        }
+        .status-fonte {
+            font-size: 11px;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+        .status-ok { background: #dcfce7; color: #166534; }
+        .status-fallback { background: #fef3c7; color: #92400e; }
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 4px;
+            margin-bottom: 10px;
+        }
+        th {
+            font-weight: 600;
+            text-align: left;
+            padding: 4px 6px;
+            font-size: 11px;
+            color: #64748b;
+        }
+        td {
+            padding: 0 3px;
+            vertical-align: middle;
+        }
+        input, select, .static-cell {
+            width: 100%;
+            height: 33px;
+            padding: 4px 10px;
+            font-size: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background-color: #ffffff;
+            color: #1e293b;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        input:focus, select:focus {
+            border-color: #2563eb;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+        }
+        .static-cell {
+            background-color: #f8fafc;
+            color: #64748b;
+            justify-content: center;
+            font-size: 11px;
+        }
+        .static-cell.subtotal-cell {
+            background-color: #f8fafc;
+            color: #0f172a;
+            font-weight: 700;
+            justify-content: flex-start;
+            font-size: 13px;
+        }
+        .btn-row {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .btn {
+            padding: 7px 16px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .btn:hover { opacity: 0.9; }
+        .btn-gray { background-color: #5b6e82; color: #ffffff; }
+        .btn-blue { background-color: #2563eb; color: #ffffff; }
+        .btn-green { background-color: #16a34a; color: #ffffff; }
+        .btn-teal { background-color: #0d9488; color: #ffffff; }
+        .total-card {
+            background-color: #ecfdf5;
+            border: 1px solid #d1fae5;
+            padding: 8px 16px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .total-title {
+            font-weight: 700;
+            font-size: 12px;
+            color: #065f46;
+            letter-spacing: 0.2px;
+        }
+        .total-val {
+            font-weight: 800;
+            font-size: 17px;
+            color: #059669;
+        }
+        .excel-card {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 10px 14px;
+            border-radius: 8px;
+        }
+        .excel-title {
+            font-weight: 700;
+            font-size: 11px;
+            color: #334155;
+            margin-bottom: 2px;
+        }
+        .excel-desc {
+            font-size: 11px;
+            color: #64748b;
+            margin-bottom: 6px;
+        }
+        textarea {
+            width: 100%;
+            height: 44px;
+            padding: 6px 10px;
+            font-size: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            resize: vertical;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+        .actions-bar {
+            margin-top: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .footer-text {
+            text-align: center;
+            margin-top: 8px;
+            font-size: 10px;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-wrapper">
+    <div class="header-banner">
+        <h1>Calculadora de Frete Múltiplo (10 em 1)</h1>
+        <p>Preencha até 10 rotas. O cálculo é feito automaticamente ao digitar.</p>
+        <div class="banner-meta">
+            <span class="badge-dev">Desenvolvido por <strong>Paulo Floriano</strong></span>
+            <span class="badge-update">Última atualização: <strong id="dataAtualizacao" style="color: #ffffff;">14/12/2026 às 10:51</strong></span>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="section-header">
+            <div class="section-title-group">
+                <div class="blue-indicator"></div>
+                <span>Painel de Cálculos Simultâneos</span>
+            </div>
+            <span id="statusFonte" class="status-fonte status-ok">79 cidades carregadas</span>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 35px; text-align: center;">Item</th>
+                    <th>Cidade de Destino</th>
+                    <th style="width: 80px; text-align: center;">IBGE</th>
+                    <th style="width: 70px; text-align: center;">KM</th>
+                    <th style="width: 155px;">Tipo de Veículo</th>
+                    <th style="width: 90px;">Tarifa (R$)</th>
+                    <th style="width: 90px;">Quantidade</th>
+                    <th style="width: 120px;">Subtotal (R$)</th>
+                </tr>
+            </thead>
+            <tbody id="corpoTabela"></tbody>
+        </table>
+
+        <div class="btn-row">
+            <button class="btn btn-gray" onclick="limparTudo()">Limpar Tudo</button>
+            <button class="btn btn-blue" onclick="recalcularTudo()">Recalcular Tudo</button>
+        </div>
+
+        <div class="total-card">
+            <span class="total-title">VALOR TOTAL CONSOLIDADO:</span>
+            <span class="total-val" id="valorTotalConsolidado">R$ 0,00</span>
+        </div>
+
+        <div class="excel-card">
+            <div class="excel-title">| Atualizar Tabela (Modo Rápido para Chrome, Edge e Firefox)</div>
+            <div class="excel-desc">
+                Cole as linhas copiadas do Excel abaixo e clique em <strong>1. Processar Excel</strong>. Depois, clique em <strong>2. Baixar tabela_frete.js</strong> e substitua o arquivo na mesma pasta do HTML.
+            </div>
+            
+            <textarea id="txtExcel" placeholder="Cole aqui as linhas copiadas do Excel (Cidade | KM | Toco | Truck | Bitruck)..."></textarea>
+
+            <div class="actions-bar">
+                <div style="display: flex; gap: 6px; align-items: center;">
+                    <input type="file" id="inputArquivoCsv" accept=".csv,.txt,.js" style="display: none;" onchange="importarArquivoLocal(event)">
+                    <button class="btn btn-gray" style="padding: 5px 11px; font-size: 11px;" onclick="document.getElementById('inputArquivoCsv').click()">Carregar Arquivo (.csv / .txt)</button>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button class="btn btn-green" style="padding: 5px 12px; font-size: 11px;" onclick="processarExcelColado()">1. Processar Excel</button>
+                    <button class="btn btn-teal" style="padding: 5px 12px; font-size: 11px;" onclick="baixarArquivoTabelaJs()">2. Baixar tabela_frete.js</button>
+                    <button class="btn btn-blue" style="padding: 5px 12px; font-size: 11px;" onclick="exportarHtmlAtualizado()">Exportar HTML Único</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-text">
+            Sistema de Fretes © - Desenvolvido por Paulo Floriano
+        </div>
+    </div>
+</div>
+
+<script>
+    const DATA_INICIAL_ATUALIZACAO = "14/12/2026 às 10:51";
+
+    const DICIONARIO_IBGE_MS = {
+        "AGUA CLARA": "5000203",
+        "ALCINOPOLIS": "5000252",
+        "AMAMBAI": "5000609",
+        "ANASTACIO": "5000708",
+        "ANAURILANDIA": "5000807",
+        "ANGELICA": "5000856",
+        "ANTONIO JOAO": "5000906",
+        "APARECIDA DO TABOADO": "5001003",
+        "AQUIDAUANA": "5001102",
+        "ARAL MOREIRA": "5001243",
+        "BANDEIRANTES": "5001508",
+        "BATAGUASSU": "5001904",
+        "BATAYPORA": "5002001",
+        "BELA VISTA": "5002100",
+        "BODOQUENA": "5002159",
+        "BONITO": "5002209",
+        "BRASILANDIA": "5002308",
+        "CAARAPO": "5002407",
+        "CAMAPUA": "5002605",
+        "CAMPO GRANDE": "5002704",
+        "CARACOL": "5002803",
+        "CASSILANDIA": "5002902",
+        "CHAPADAO DO SUL": "5002951",
+        "CORGUINHO": "5003108",
+        "CORONEL SAPUCAIA": "5003157",
+        "CORUMBA": "5003207",
+        "COSTA RICA": "5003256",
+        "COXIM": "5003306",
+        "DEODAPOLIS": "5003454",
+        "DOIS IRMAOS DO BURITI": "5003488",
+        "DOURADINA": "5003504",
+        "DOURADOS": "5003702",
+        "ELDORADO": "5003751",
+        "FATIMA DO SUL": "5003801",
+        "FIGUEIRAO": "5003900",
+        "GLORIA DE DOURADOS": "5004007",
+        "GUIA LOPES DA LAGUNA": "5004106",
+        "IGUATEMI": "5004304",
+        "INOCENCIA": "5004403",
+        "ITAPORA": "5004502",
+        "ITAQUIRAI": "5004601",
+        "IVINHEMA": "5004700",
+        "JAPORA": "5004809",
+        "JARAGUARI": "5004908",
+        "JARDIM": "5005004",
+        "JATEI": "5005103",
+        "JUTI": "5005152",
+        "LADARIO": "5005202",
+        "LAGUNA CARAPA": "5005251",
+        "MARACAJU": "5005400",
+        "MIRANDA": "5005608",
+        "MUNDO NOVO": "5005681",
+        "NAVIRAI": "5005707",
+        "NIOAQUE": "5005806",
+        "NOVA ALVORADA DO SUL": "5006002",
+        "NOVA ANDRADINA": "5006200",
+        "NOVO HORIZONTE DO SUL": "5006259",
+        "PARAISO DAS AGUAS": "5006275",
+        "PARANAIBA": "5006309",
+        "PARANHOS": "5006358",
+        "PEDRO GOMES": "5006408",
+        "PONTA PORA": "5006606",
+        "PORTO MURTINHO": "5006903",
+        "RIBAS DO RIO PARDO": "5007109",
+        "RIO BRILHANTE": "5007208",
+        "RIO NEGRO": "5007307",
+        "RIO VERDE DE MATO GROSSO": "5007406",
+        "ROCHEDO": "5007505",
+        "SANTA RITA DO PARDO": "5007554",
+        "SAO GABRIEL DO OESTE": "5007695",
+        "SELVIRIA": "5007703",
+        "SETE QUEDAS": "5007802",
+        "SIDROLANDIA": "5007901",
+        "SONORA": "5007935",
+        "TACURU": "5007950",
+        "TAQUARUSSU": "5007976",
+        "TERENOS": "5008008",
+        "TRES LAGOAS": "5008305",
+        "VICENTINA": "5008404"
+};
+
+    const APELIDOS_CIDADES = {
+        "ANONIO JOAO": "ANTONIO JOAO",
+        "EL DORADO": "ELDORADO",
+        "LAGUNA CAARAPA": "LAGUNA CARAPA",
+        "NAVIARAI": "NAVIRAI"
+    };
+
+    // Backup embutido com as 79 cidades atualizadas (caso abra o HTML sozinho sem o tabela_frete.js)
+    const DADOS_BACKUP = [
+        {
+                "cidade": "CAMPO GRANDE",
+                "ibge": "5002704",
+                "km": 10.0,
+                "toco": 0.0346,
+                "truck": 0.0346,
+                "bitruck": 0.0346
+        },
+        {
+                "cidade": "AGUA CLARA",
+                "ibge": "5000203",
+                "km": 192.0,
+                "toco": 0.1901,
+                "truck": 0.1552,
+                "bitruck": 0.1142
+        },
+        {
+                "cidade": "ALCINÓPOLIS",
+                "ibge": "5000252",
+                "km": 313.0,
+                "toco": 0.2939,
+                "truck": 0.2411,
+                "bitruck": 0.1778
+        },
+        {
+                "cidade": "AMAMBAI",
+                "ibge": "5000609",
+                "km": 351.0,
+                "toco": 0.3265,
+                "truck": 0.2681,
+                "bitruck": 0.1978
+        },
+        {
+                "cidade": "ANASTÁCIO",
+                "ibge": "5000708",
+                "km": 140.0,
+                "toco": 0.1454,
+                "truck": 0.1182,
+                "bitruck": 0.0869
+        },
+        {
+                "cidade": "ANAURILÂNDIA",
+                "ibge": "5000807",
+                "km": 368.0,
+                "toco": 0.3411,
+                "truck": 0.2801,
+                "bitruck": 0.2067
+        },
+        {
+                "cidade": "ANGÉLICA",
+                "ibge": "5000856",
+                "km": 271.0,
+                "toco": 0.2578,
+                "truck": 0.2113,
+                "bitruck": 0.1558
+        },
+        {
+                "cidade": "ANÔNIO JOÃO",
+                "ibge": "5000906",
+                "km": 318.0,
+                "toco": 0.2982,
+                "truck": 0.2446,
+                "bitruck": 0.1805
+        },
+        {
+                "cidade": "APARECIDA DO TABOADO",
+                "ibge": "5001003",
+                "km": 458.0,
+                "toco": 0.4183,
+                "truck": 0.344,
+                "bitruck": 0.254
+        },
+        {
+                "cidade": "AQUIDAUANA",
+                "ibge": "5001102",
+                "km": 140.0,
+                "toco": 0.1454,
+                "truck": 0.1182,
+                "bitruck": 0.0869
+        },
+        {
+                "cidade": "ARAL MOREIRA",
+                "ibge": "5001243",
+                "km": 375.0,
+                "toco": 0.3471,
+                "truck": 0.2851,
+                "bitruck": 0.2104
+        },
+        {
+                "cidade": "BANDEIRANTES",
+                "ibge": "5001508",
+                "km": 70.9,
+                "toco": 0.0862,
+                "truck": 0.0692,
+                "bitruck": 0.0506
+        },
+        {
+                "cidade": "BATAGUASSU",
+                "ibge": "5001904",
+                "km": 313.0,
+                "toco": 0.2939,
+                "truck": 0.2411,
+                "bitruck": 0.1778
+        },
+        {
+                "cidade": "BATAYPORÃ",
+                "ibge": "5002001",
+                "km": 308.0,
+                "toco": 0.2896,
+                "truck": 0.2375,
+                "bitruck": 0.1752
+        },
+        {
+                "cidade": "BELA VISTA",
+                "ibge": "5002100",
+                "km": 324.0,
+                "toco": 0.3033,
+                "truck": 0.2489,
+                "bitruck": 0.1836
+        },
+        {
+                "cidade": "BODOQUENA",
+                "ibge": "5002159",
+                "km": 265.0,
+                "toco": 0.2527,
+                "truck": 0.207,
+                "bitruck": 0.1526
+        },
+        {
+                "cidade": "BONITO",
+                "ibge": "5002209",
+                "km": 297.0,
+                "toco": 0.2801,
+                "truck": 0.2297,
+                "bitruck": 0.1694
+        },
+        {
+                "cidade": "BRASILANDIA",
+                "ibge": "5002308",
+                "km": 364.0,
+                "toco": 0.3376,
+                "truck": 0.2773,
+                "bitruck": 0.2046
+        },
+        {
+                "cidade": "CAARAPO",
+                "ibge": "5002407",
+                "km": 273.0,
+                "toco": 0.2595,
+                "truck": 0.2127,
+                "bitruck": 0.1568
+        },
+        {
+                "cidade": "CAMAPUÃ",
+                "ibge": "5002605",
+                "km": 142.0,
+                "toco": 0.1472,
+                "truck": 0.1197,
+                "bitruck": 0.088
+        },
+        {
+                "cidade": "CARACOL",
+                "ibge": "5002803",
+                "km": 376.0,
+                "toco": 0.3479,
+                "truck": 0.2858,
+                "bitruck": 0.211
+        },
+        {
+                "cidade": "CASSILÂNDIA",
+                "ibge": "5002902",
+                "km": 419.0,
+                "toco": 0.3848,
+                "truck": 0.3163,
+                "bitruck": 0.2336
+        },
+        {
+                "cidade": "CHAPADÃO DO SUL",
+                "ibge": "5002951",
+                "km": 334.0,
+                "toco": 0.3119,
+                "truck": 0.256,
+                "bitruck": 0.1889
+        },
+        {
+                "cidade": "CORGUINHO",
+                "ibge": "5003108",
+                "km": 101.0,
+                "toco": 0.112,
+                "truck": 0.0906,
+                "bitruck": 0.0664
+        },
+        {
+                "cidade": "CORONEL SAPUCAIA",
+                "ibge": "5003157",
+                "km": 396.0,
+                "toco": 0.3651,
+                "truck": 0.3,
+                "bitruck": 0.2215
+        },
+        {
+                "cidade": "CORUMBA",
+                "ibge": "5003207",
+                "km": 426.0,
+                "toco": 0.3908,
+                "truck": 0.3213,
+                "bitruck": 0.2372
+        },
+        {
+                "cidade": "COSTA RICA",
+                "ibge": "5003256",
+                "km": 329.0,
+                "toco": 0.3076,
+                "truck": 0.2524,
+                "bitruck": 0.1863
+        },
+        {
+                "cidade": "COXIM",
+                "ibge": "5003306",
+                "km": 255.0,
+                "toco": 0.2441,
+                "truck": 0.1999,
+                "bitruck": 0.1474
+        },
+        {
+                "cidade": "DEODÁPOLIS",
+                "ibge": "5003454",
+                "km": 264.0,
+                "toco": 0.2518,
+                "truck": 0.2063,
+                "bitruck": 0.1521
+        },
+        {
+                "cidade": "DOIS IRMÃOS DO BURITI",
+                "ibge": "5003488",
+                "km": 116.0,
+                "toco": 0.1249,
+                "truck": 0.1012,
+                "bitruck": 0.0743
+        },
+        {
+                "cidade": "DOURADINA",
+                "ibge": "5003504",
+                "km": 197.0,
+                "toco": 0.1943,
+                "truck": 0.1587,
+                "bitruck": 0.1169
+        },
+        {
+                "cidade": "DOURADOS",
+                "ibge": "5003702",
+                "km": 200.0,
+                "toco": 0.1969,
+                "truck": 0.1608,
+                "bitruck": 0.1185
+        },
+        {
+                "cidade": "EL DORADO",
+                "ibge": "5003751",
+                "km": 441.0,
+                "toco": 0.4037,
+                "truck": 0.3319,
+                "bitruck": 0.2451
+        },
+        {
+                "cidade": "FATIMA DO SUL",
+                "ibge": "5003801",
+                "km": 239.0,
+                "toco": 0.2304,
+                "truck": 0.1885,
+                "bitruck": 0.139
+        },
+        {
+                "cidade": "FIGUEIRÃO",
+                "ibge": "5003900",
+                "km": 259.0,
+                "toco": 0.2475,
+                "truck": 0.2027,
+                "bitruck": 0.1495
+        },
+        {
+                "cidade": "GLORIA DE DOURADOS",
+                "ibge": "5004007",
+                "km": 281.0,
+                "toco": 0.2664,
+                "truck": 0.2184,
+                "bitruck": 0.161
+        },
+        {
+                "cidade": "GUIA LOPES DA LAGUNA",
+                "ibge": "5004106",
+                "km": 232.0,
+                "toco": 0.2244,
+                "truck": 0.1836,
+                "bitruck": 0.1353
+        },
+        {
+                "cidade": "IGUATEMI",
+                "ibge": "5004304",
+                "km": 468.0,
+                "toco": 0.4268,
+                "truck": 0.3511,
+                "bitruck": 0.2593
+        },
+        {
+                "cidade": "INOCÊNCIA",
+                "ibge": "5004403",
+                "km": 331.0,
+                "toco": 0.3093,
+                "truck": 0.2539,
+                "bitruck": 0.1873
+        },
+        {
+                "cidade": "ITAPORÃ",
+                "ibge": "5004502",
+                "km": 233.0,
+                "toco": 0.2252,
+                "truck": 0.1843,
+                "bitruck": 0.1358
+        },
+        {
+                "cidade": "ITAQUIRAI",
+                "ibge": "5004601",
+                "km": 404.0,
+                "toco": 0.3719,
+                "truck": 0.3057,
+                "bitruck": 0.2257
+        },
+        {
+                "cidade": "IVINHEMA",
+                "ibge": "5004700",
+                "km": 289.0,
+                "toco": 0.2733,
+                "truck": 0.224,
+                "bitruck": 0.1652
+        },
+        {
+                "cidade": "JAPORÃ",
+                "ibge": "5004809",
+                "km": 467.0,
+                "toco": 0.426,
+                "truck": 0.3504,
+                "bitruck": 0.2588
+        },
+        {
+                "cidade": "JARAGUARI",
+                "ibge": "5004908",
+                "km": 56.7,
+                "toco": 0.074,
+                "truck": 0.0591,
+                "bitruck": 0.0431
+        },
+        {
+                "cidade": "JARDIM",
+                "ibge": "5005004",
+                "km": 236.0,
+                "toco": 0.2278,
+                "truck": 0.1864,
+                "bitruck": 0.1374
+        },
+        {
+                "cidade": "JATEI",
+                "ibge": "5005103",
+                "km": 265.0,
+                "toco": 0.2527,
+                "truck": 0.207,
+                "bitruck": 0.1526
+        },
+        {
+                "cidade": "JUTI",
+                "ibge": "5005152",
+                "km": 311.0,
+                "toco": 0.2922,
+                "truck": 0.2397,
+                "bitruck": 0.1768
+        },
+        {
+                "cidade": "LADÁRIO",
+                "ibge": "5005202",
+                "km": 426.0,
+                "toco": 0.3908,
+                "truck": 0.3213,
+                "bitruck": 0.2372
+        },
+        {
+                "cidade": "LAGUNA CAARAPÃ",
+                "ibge": "5005251",
+                "km": 279.0,
+                "toco": 0.2647,
+                "truck": 0.2169,
+                "bitruck": 0.16
+        },
+        {
+                "cidade": "MARACAJU",
+                "ibge": "5005400",
+                "km": 157.0,
+                "toco": 0.16,
+                "truck": 0.1303,
+                "bitruck": 0.0959
+        },
+        {
+                "cidade": "MIRANDA",
+                "ibge": "5005608",
+                "km": 206.0,
+                "toco": 0.2021,
+                "truck": 0.1651,
+                "bitruck": 0.1216
+        },
+        {
+                "cidade": "MUNDO NOVO",
+                "ibge": "5005681",
+                "km": 463.0,
+                "toco": 0.4226,
+                "truck": 0.3476,
+                "bitruck": 0.2567
+        },
+        {
+                "cidade": "NAVIARAI",
+                "ibge": "5005707",
+                "km": 358.0,
+                "toco": 0.3325,
+                "truck": 0.273,
+                "bitruck": 0.2015
+        },
+        {
+                "cidade": "NIOAQUE",
+                "ibge": "5005806",
+                "km": 183.0,
+                "toco": 0.1823,
+                "truck": 0.1488,
+                "bitruck": 0.1095
+        },
+        {
+                "cidade": "NOVA ALVORADA DO SUL",
+                "ibge": "5006002",
+                "km": 116.0,
+                "toco": 0.1249,
+                "truck": 0.1012,
+                "bitruck": 0.0743
+        },
+        {
+                "cidade": "NOVA ANDRADINA",
+                "ibge": "5006200",
+                "km": 297.0,
+                "toco": 0.2801,
+                "truck": 0.2297,
+                "bitruck": 0.1694
+        },
+        {
+                "cidade": "NOVO HORIZONTE DO SUL",
+                "ibge": "5006259",
+                "km": 338.0,
+                "toco": 0.3153,
+                "truck": 0.2588,
+                "bitruck": 0.191
+        },
+        {
+                "cidade": "PARAISO DAS AGUAS",
+                "ibge": "5006275",
+                "km": 279.0,
+                "toco": 0.2647,
+                "truck": 0.2169,
+                "bitruck": 0.16
+        },
+        {
+                "cidade": "PARANAIBA",
+                "ibge": "5006309",
+                "km": 407.0,
+                "toco": 0.3745,
+                "truck": 0.3078,
+                "bitruck": 0.2272
+        },
+        {
+                "cidade": "PARANHOS",
+                "ibge": "5006358",
+                "km": 462.0,
+                "toco": 0.4217,
+                "truck": 0.3469,
+                "bitruck": 0.2562
+        },
+        {
+                "cidade": "PEDRO GOMES",
+                "ibge": "5006408",
+                "km": 307.0,
+                "toco": 0.2887,
+                "truck": 0.2368,
+                "bitruck": 0.1747
+        },
+        {
+                "cidade": "PONTA PORA",
+                "ibge": "5006606",
+                "km": 313.0,
+                "toco": 0.2939,
+                "truck": 0.2411,
+                "bitruck": 0.1778
+        },
+        {
+                "cidade": "PORTO MURTINHO",
+                "ibge": "5006903",
+                "km": 439.0,
+                "toco": 0.402,
+                "truck": 0.3305,
+                "bitruck": 0.2441
+        },
+        {
+                "cidade": "RIBAS DO RIO PARDO",
+                "ibge": "5007109",
+                "km": 97.6,
+                "toco": 0.1091,
+                "truck": 0.0881,
+                "bitruck": 0.0646
+        },
+        {
+                "cidade": "RIO BRILHANTE",
+                "ibge": "5007208",
+                "km": 161.0,
+                "toco": 0.1635,
+                "truck": 0.1332,
+                "bitruck": 0.098
+        },
+        {
+                "cidade": "RIO NEGRO",
+                "ibge": "5007307",
+                "km": 154.0,
+                "toco": 0.1575,
+                "truck": 0.1282,
+                "bitruck": 0.0943
+        },
+        {
+                "cidade": "RIO VERDE DE MATO GROSSO",
+                "ibge": "5007406",
+                "km": 204.0,
+                "toco": 0.2004,
+                "truck": 0.1637,
+                "bitruck": 0.1206
+        },
+        {
+                "cidade": "ROCHEDO",
+                "ibge": "5007505",
+                "km": 83.9,
+                "toco": 0.0973,
+                "truck": 0.0784,
+                "bitruck": 0.0574
+        },
+        {
+                "cidade": "SANTA RITA DO PARDO",
+                "ibge": "5007554",
+                "km": 242.0,
+                "toco": 0.233,
+                "truck": 0.1907,
+                "bitruck": 0.1405
+        },
+        {
+                "cidade": "SÃO GABRIEL DO OESTE",
+                "ibge": "5007695",
+                "km": 159.0,
+                "toco": 0.1617,
+                "truck": 0.1317,
+                "bitruck": 0.0969
+        },
+        {
+                "cidade": "SELVÍRIA",
+                "ibge": "5007703",
+                "km": 399.0,
+                "toco": 0.3676,
+                "truck": 0.3021,
+                "bitruck": 0.223
+        },
+        {
+                "cidade": "SETE QUEDAS",
+                "ibge": "5007802",
+                "km": 469.0,
+                "toco": 0.4277,
+                "truck": 0.3518,
+                "bitruck": 0.2598
+        },
+        {
+                "cidade": "SIDROLANDIA",
+                "ibge": "5007901",
+                "km": 70.5,
+                "toco": 0.0858,
+                "truck": 0.0689,
+                "bitruck": 0.0504
+        },
+        {
+                "cidade": "SONORA",
+                "ibge": "5007935",
+                "km": 363.0,
+                "toco": 0.3368,
+                "truck": 0.2766,
+                "bitruck": 0.2041
+        },
+        {
+                "cidade": "TACURU",
+                "ibge": "5007950",
+                "km": 422.0,
+                "toco": 0.3874,
+                "truck": 0.3185,
+                "bitruck": 0.2351
+        },
+        {
+                "cidade": "TAQUARUSSU",
+                "ibge": "5007976",
+                "km": 330.0,
+                "toco": 0.3085,
+                "truck": 0.2531,
+                "bitruck": 0.1868
+        },
+        {
+                "cidade": "TERENOS",
+                "ibge": "5008008",
+                "km": 31.7,
+                "toco": 0.0525,
+                "truck": 0.0414,
+                "bitruck": 0.0385
+        },
+        {
+                "cidade": "TRES LAGOAS",
+                "ibge": "5008305",
+                "km": 326.0,
+                "toco": 0.305,
+                "truck": 0.2503,
+                "bitruck": 0.1847
+        },
+        {
+                "cidade": "VICENTINA",
+                "ibge": "5008404",
+                "km": 248.0,
+                "toco": 0.2381,
+                "truck": 0.1949,
+                "bitruck": 0.1437
+        }
+];
+
+    let tabelaFrete = [];
+
+    function normalizarTexto(txt) {
+        if (!txt) return "";
+        const limpo = txt.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toUpperCase();
+        return APELIDOS_CIDADES[limpo] || limpo;
+    }
+
+    function obterIbge(nomeCidade, ibgeExistente) {
+        if (ibgeExistente && ibgeExistente !== '-' && ibgeExistente !== '5000000') {
+            return ibgeExistente;
+        }
+        const norm = normalizarTexto(nomeCidade);
+        return DICIONARIO_IBGE_MS[norm] || '-';
+    }
+
+    function carregarDados() {
+        const statusEl = document.getElementById('statusFonte');
+        if (Array.isArray(window.TABELA_FRETE_ARQUIVO) && window.TABELA_FRETE_ARQUIVO.length > 0) {
+            tabelaFrete = window.TABELA_FRETE_ARQUIVO;
+            const dataArq = window.DATA_ATUALIZACAO_ARQUIVO || DATA_INICIAL_ATUALIZACAO;
+            document.getElementById('dataAtualizacao').innerText = dataArq;
+            statusEl.innerText = `Lendo tabela_frete.js (${tabelaFrete.length} cidades)`;
+            statusEl.className = "status-fonte status-ok";
+        } else {
+            tabelaFrete = [...DADOS_BACKUP];
+            document.getElementById('dataAtualizacao').innerText = DATA_INICIAL_ATUALIZACAO;
+            statusEl.innerText = `Modo Embutido (${tabelaFrete.length} cidades)`;
+            statusEl.className = "status-fonte status-fallback";
+        }
+
+        tabelaFrete.forEach(item => {
+            item.ibge = obterIbge(item.cidade, item.ibge);
+        });
+    }
+
+    function inicializarTabela() {
+        carregarDados();
+        const corpo = document.getElementById('corpoTabela');
+        corpo.innerHTML = '';
+
+        for (let i = 1; i <= 10; i++) {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td style="text-align: center; font-weight: 700; color: #64748b; font-size: 12px;">${i}</td>
+                <td>
+                    <input type="text" id="cidade_${i}" list="listaCidades" placeholder="Digite a cidade..." oninput="atualizarLinha(${i})">
+                </td>
+                <td><div class="static-cell" id="ibge_${i}">-</div></td>
+                <td><div class="static-cell" id="km_${i}">-</div></td>
+                <td>
+                    <select id="tipo_${i}" onchange="calcularLinha(${i})">
+                        <option value="toco">Toco (2 Eixos)</option>
+                        <option value="truck">Truck (3 Eixos)</option>
+                        <option value="bitruck">Bitruck (4 Eixos)</option>
+                    </select>
+                </td>
+                <td><div class="static-cell" id="tarifa_${i}">-</div></td>
+                <td>
+                    <input type="number" id="qtd_${i}" placeholder="Qtd..." oninput="calcularLinha(${i})">
+                </td>
+                <td><div class="static-cell subtotal-cell" id="subtotal_${i}">R$ 0,00</div></td>
+            `;
+            corpo.appendChild(tr);
+        }
+
+        gerarDatalist();
+    }
+
+    function gerarDatalist() {
+        let datalist = document.getElementById('listaCidades');
+        if (!datalist) {
+            datalist = document.createElement('datalist');
+            datalist.id = 'listaCidades';
+            document.body.appendChild(datalist);
+        }
+        datalist.innerHTML = '';
+        tabelaFrete.forEach(item => {
+            const option = document.createElement('option');
+            option.value = item.cidade;
+            datalist.appendChild(option);
+        });
+    }
+
+    function atualizarLinha(index) {
+        const nomeCidade = document.getElementById(`cidade_${index}`).value;
+        const normDigitada = normalizarTexto(nomeCidade);
+
+        if (!normDigitada) {
+            document.getElementById(`ibge_${index}`).innerText = '-';
+            document.getElementById(`km_${index}`).innerText = '-';
+            document.getElementById(`tarifa_${index}`).innerText = '-';
+            document.getElementById(`subtotal_${index}`).innerText = 'R$ 0,00';
+            recalcularTotalConsolidado();
+            return;
+        }
+
+        const encontrado = tabelaFrete.find(item => normalizarTexto(item.cidade) === normDigitada);
+
+        if (encontrado) {
+            const codigoIbge = obterIbge(encontrado.cidade, encontrado.ibge);
+            document.getElementById(`ibge_${index}`).innerText = codigoIbge;
+            document.getElementById(`km_${index}`).innerText = `${encontrado.km} km`;
+            calcularLinha(index);
+        } else {
+            const ibgeDireto = DICIONARIO_IBGE_MS[normDigitada] || '-';
+            document.getElementById(`ibge_${index}`).innerText = ibgeDireto;
+            document.getElementById(`km_${index}`).innerText = '-';
+            document.getElementById(`tarifa_${index}`).innerText = '-';
+            document.getElementById(`subtotal_${index}`).innerText = 'R$ 0,00';
+            recalcularTotalConsolidado();
+        }
+    }
+
+    function calcularLinha(index) {
+        if (index === 1) {
+            const tipoPrimeiro = document.getElementById('tipo_1').value;
+            for (let i = 2; i <= 10; i++) {
+                document.getElementById(`tipo_${i}`).value = tipoPrimeiro;
+            }
+            for (let i = 2; i <= 10; i++) {
+                calcularLinhaUnica(i);
+            }
+        }
+        calcularLinhaUnica(index);
+        recalcularTotalConsolidado();
+    }
+
+    function calcularLinhaUnica(index) {
+        const nomeCidade = document.getElementById(`cidade_${index}`).value;
+        const normDigitada = normalizarTexto(nomeCidade);
+        const encontrado = tabelaFrete.find(item => normalizarTexto(item.cidade) === normDigitada);
+
+        if (!encontrado) return;
+
+        const tipoVeiculo = document.getElementById(`tipo_${index}`).value;
+        const qtd = parseFloat(document.getElementById(`qtd_${index}`).value) || 0;
+        
+        let tarifa = encontrado[tipoVeiculo] || 0;
+        document.getElementById(`tarifa_${index}`).innerText = tarifa.toFixed(4);
+
+        const subtotal = tarifa * qtd;
+        document.getElementById(`subtotal_${index}`).innerText = subtotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function recalcularTotalConsolidado() {
+        let total = 0;
+        for (let i = 1; i <= 10; i++) {
+            const textSubtotal = document.getElementById(`subtotal_${i}`).innerText;
+            const valor = parseFloat(textSubtotal.replace('R$', '').replace(/\./g, '').replace(',', '.').trim()) || 0;
+            total += valor;
+        }
+        document.getElementById('valorTotalConsolidado').innerText = total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function recalcularTudo() {
+        for (let i = 1; i <= 10; i++) {
+            atualizarLinha(i);
+        }
+    }
+
+    function limparTudo() {
+        for (let i = 1; i <= 10; i++) {
+            document.getElementById(`cidade_${i}`).value = '';
+            document.getElementById(`qtd_${i}`).value = '';
+            atualizarLinha(i);
+        }
+    }
+
+    function limparNumero(valorStr) {
+        if (!valorStr) return 0;
+        const limpo = valorStr.replace(/R\$/gi, '').replace(/\s+/g, '').replace(',', '.');
+        return parseFloat(limpo) || 0;
+    }
+
+    function interpretarTextoTabela(texto) {
+        const linhas = texto.split(/\r?\n/);
+        const novaTabela = [];
+
+        linhas.forEach(linha => {
+            if (!linha.trim()) return;
+            // Aceita separado por TAB (Excel) ou ponto-e-vírgula (CSV)
+            const cols = linha.includes('\t')
+                ? linha.split('\t').map(c => c.trim())
+                : linha.split(';').map(c => c.trim());
+
+            if (cols.length < 3) return;
+
+            const col0Norm = normalizarTexto(cols[0]);
+            if (col0Norm === "CIDADE" || col0Norm === "DESTINO" || col0Norm === "MUNICIPIO") return;
+
+            const cidade = cols[0].trim().toUpperCase();
+            let ibge = "";
+            let km = 0, toco = 0, truck = 0, bitruck = 0;
+
+            const valCol1 = limparNumero(cols[1]);
+
+            if (valCol1 > 1000000 || cols[1].trim().length === 7) {
+                // Formato COM IBGE: Cidade | IBGE | KM | Toco | Truck | Bitruck
+                ibge = cols[1].trim();
+                km = limparNumero(cols[2]);
+                toco = limparNumero(cols[3]);
+                truck = cols[4] ? limparNumero(cols[4]) : 0;
+                bitruck = cols[5] ? limparNumero(cols[5]) : 0;
+            } else {
+                // Formato SEM IBGE: Cidade | KM | Toco | Truck | Bitruck
+                km = valCol1;
+                toco = limparNumero(cols[2]);
+                truck = cols[3] ? limparNumero(cols[3]) : 0;
+                bitruck = cols[4] ? limparNumero(cols[4]) : 0;
+                ibge = obterIbge(cidade, "");
+            }
+
+            if (cidade) {
+                novaTabela.push({ cidade, ibge, km, toco, truck, bitruck });
+            }
+        });
+
+        return novaTabela;
+    }
+
+    function aplicarNovaTabela(novaTabela) {
+        tabelaFrete = novaTabela;
+        const agora = new Date();
+        const dataFormatada = agora.toLocaleDateString('pt-BR') + ' às ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+        document.getElementById('dataAtualizacao').innerText = dataFormatada;
+        const statusEl = document.getElementById('statusFonte');
+        statusEl.innerText = `Atualizado na tela (${tabelaFrete.length} cidades) - Clique em Baixar tabela_frete.js`;
+        statusEl.className = "status-fonte status-fallback";
+
+        gerarDatalist();
+        recalcularTudo();
+    }
+
+    function processarExcelColado() {
+        const texto = document.getElementById('txtExcel').value.trim();
+        if (!texto) {
+            alert('Cole os dados do Excel na caixa de texto primeiro!');
+            return;
+        }
+
+        const novaTabela = interpretarTextoTabela(texto);
+        if (novaTabela.length > 0) {
+            aplicarNovaTabela(novaTabela);
+            document.getElementById('txtExcel').value = '';
+            alert(`Sucesso! ${novaTabela.length} cidades processadas.\n\nAgora clique no botão "2. Baixar tabela_frete.js" e salve na mesma pasta do HTML para manter salvo no Chrome e Edge.`);
+        } else {
+            alert('Não foi possível ler as colunas. Verifique se copiou Cidade, KM, Toco, Truck e Bitruck do Excel.');
+        }
+    }
+
+    function importarArquivoLocal(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const conteudo = e.target.result;
+            const novaTabela = interpretarTextoTabela(conteudo);
+            if (novaTabela.length > 0) {
+                aplicarNovaTabela(novaTabela);
+                alert(`Arquivo carregado com ${novaTabela.length} cidades!\n\nClique em "2. Baixar tabela_frete.js" para salvar na pasta.`);
+            } else {
+                alert('O arquivo selecionado não possui colunas válidas.');
+            }
+        };
+        reader.readAsText(file, 'UTF-8');
+        event.target.value = '';
+    }
+
+    function baixarArquivoTabelaJs() {
+        const dataAtual = document.getElementById('dataAtualizacao').innerText;
+        const conteudoJs = `// Arquivo de dados da Calculadora de Frete - Salve na mesma pasta do HTML\n` +
+            `window.DATA_ATUALIZACAO_ARQUIVO = "${dataAtual}";\n` +
+            `window.TABELA_FRETE_ARQUIVO = ${JSON.stringify(tabelaFrete, null, 4)};\n`;
+
+        const blob = new Blob([conteudoJs], { type: 'application/javascript;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'tabela_frete.js';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }
+
+    function exportarHtmlAtualizado() {
+        const dataParaEmbutir = document.getElementById('dataAtualizacao').innerText;
+        let htmlCompleto = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        
+        const regexDados = /const\s+DADOS_BACKUP\s*=\s*\[[\s\S]*?\];/;
+        const regexData = /const\s+DATA_INICIAL_ATUALIZACAO\s*=\s*".*?";/;
+
+        htmlCompleto = htmlCompleto.replace(regexDados, `const DADOS_BACKUP = ${JSON.stringify(tabelaFrete, null, 8)};`);
+        htmlCompleto = htmlCompleto.replace(regexData, `const DATA_INICIAL_ATUALIZACAO = "${dataParaEmbutir}";`);
+
+        const blob = new Blob([htmlCompleto], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'Calculadora_Frete_Atualizada.html';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }
+
+    window.onload = inicializarTabela;
+</script>
+
+</body>
+</html>
